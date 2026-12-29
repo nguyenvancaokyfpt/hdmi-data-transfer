@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MacroSilicon MS2130: 345F:2130 -->
+    <usb-device vendor-id="13407" product-id="8496" />
+</resources>

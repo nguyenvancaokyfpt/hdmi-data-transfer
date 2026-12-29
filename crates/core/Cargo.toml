@@ -1,0 +1,12 @@
+[package]
+name = "hdmi-data-core"
+description = "Frame format and fountain code shared by sender and receiver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+crc32fast = "1"
+raptorq = "2.0.2"
+sha2 = "0.11"

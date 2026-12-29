@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDMI Data user guide</title>
+<style>
+:root{--ink:#16241d;--muted:#52665b;--line:#cfdcd4;--bg:#f7faf8;--deep:#0e1b16;--lime:#b8ee4a;--green:#3c6b12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+header{background:var(--deep);color:#e6f2ea}
+header>div,main{max-width:860px;margin:0 auto;padding:0 24px}
+header>div{padding-top:44px;padding-bottom:40px}
+h1{margin:0 0 8px;font-size:38px;line-height:1.15;font-weight:600;color:var(--lime)}
+header p{margin:0;max-width:60ch;color:#c4d6cb}
+main{padding-bottom:64px}
+h2{margin:48px 0 12px;font-size:25px;line-height:1.25;font-weight:600}
+h3{margin:24px 0 4px;font-size:18px;font-weight:600}
+p,li{max-width:68ch}
+ol,ul{padding-left:24px}
+li{margin:7px 0}
+img{display:block;max-width:100%;border-radius:10px;background:var(--deep)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+figure{margin:18px 0 0}
+figcaption{margin-top:7px;font-size:15px;color:var(--muted)}
+.chain{width:100%;height:auto;margin:18px 0 6px}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+td:first-child{width:34%;font-weight:600}
+kbd{font:inherit;font-weight:600}
+@media(max-width:640px){.two,.three{grid-template-columns:1fr}.three img{max-width:300px}h1{font-size:31px}td:first-child{width:42%}}
+@media print{body{background:#fff;font-size:12pt}h2{break-after:avoid}figure,tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>HDMI Data</h1>
+<p>Send files from a Windows PC to an Android phone over an HDMI cable and a capture card. Claude Code on the PC can also use the phone's network through this cable.</p>
+</div></header>
+<main>
+
+<h2>What you need</h2>
+<ul>
+<li>A 64-bit Windows 10 or 11 PC with a free HDMI port on the graphics card.</li>
+<li>An HDMI to USB capture card with the <b>MacroSilicon MS2130</b> chip. Tested with a Waveshare card. Cheap MS2109 cards do not work.</li>
+<li>A 64-bit ARM phone with Android 10 or later and OTG support. Tested on a Galaxy Note 8.</li>
+<li>An HDMI cable or coupler, and a USB‑C OTG adapter.</li>
+</ul>
+
+<h2>Connecting the cables</h2>
+<svg class="chain" viewBox="0 0 820 120" role="img" aria-label="The PC connects to the capture card over HDMI, the card connects to the phone over USB OTG">
+<g font-family="Segoe UI,sans-serif" font-size="17" text-anchor="middle">
+<path d="M190 60H315M505 60H630" stroke="#3c6b12" stroke-width="3"/>
+<rect x="2" y="22" width="188" height="76" rx="10" fill="#0e1b16"/><text x="96" y="66" fill="#e6f2ea">PC</text>
+<rect x="315" y="22" width="190" height="76" rx="10" fill="#0e1b16"/><text x="410" y="66" fill="#e6f2ea">Capture card</text>
+<rect x="630" y="22" width="188" height="76" rx="10" fill="#0e1b16"/><text x="724" y="66" fill="#e6f2ea">Phone</text>
+<text x="252" y="48" fill="#16241d">HDMI</text><text x="567" y="48" fill="#16241d">USB, OTG</text>
+</g></svg>
+<ol>
+<li>Plug HDMI into the <b>dedicated graphics card</b>. A port on the mainboard may not work.</li>
+<li>Plug the card's USB end into the phone through the OTG adapter. The phone powers the card, so the PC only sees the card after this step.</li>
+</ol>
+
+<h2>First-time setup</h2>
+<div class="two">
+<div>
+<h3>On the phone</h3>
+<ol>
+<li>Copy <b>HDMI Data.apk</b> to the phone and open it to install. If asked, allow installing apps from this source.</li>
+<li>Open the app and tap <b>Allow Camera</b>. Android treats the capture card as a USB camera; the app does not use the phone's own cameras.</li>
+<li>Tap <b>OK</b> when asked about the USB device. Tick the option to open by default so it does not ask again.</li>
+<li>Allow notifications if you want to know as soon as a file arrives.</li>
+</ol>
+</div>
+<div>
+<h3>On the PC</h3>
+<ol>
+<li>Copy <b>HDMI Data.exe</b> anywhere you like. It runs without installation.</li>
+<li>If Windows shows “Windows protected your PC”, click <b>More info</b>, then <b>Run anyway</b>. This appears because the app has no digital signature yet.</li>
+<li>Turn off <b>Night light</b> and <b>HDR</b> in Windows. They change the signal's colours and corrupt the data.</li>
+<li>Turning off the <b>NVIDIA overlay</b> in the NVIDIA App settings is recommended, because its notifications cover the data.</li>
+</ol>
+</div>
+</div>
+
+<h2>Sending files</h2>
+<ol>
+<li>The phone shows <b>Ready to receive</b>. The app runs in the background, so you can use other apps.</li>
+<li>Open the PC app and look for <b>Card connected</b> at the top. The app switches the card's display to 640×480 and restores it when closed.</li>
+<li>Drop one or more files on the window. They are sent one by one, then sending stops.</li>
+<li>When the phone says <b>File received</b>, the file is complete and identical to the original.</li>
+</ol>
+<div class="two">
+<figure><img src="img/desktop-idle.png" alt="The PC app waiting for files"><figcaption>Drop files in this area</figcaption></figure>
+<figure><img src="img/desktop-sending.png" alt="The PC app sending a 300 MB file"><figcaption>Sending</figcaption></figure>
+</div>
+<div class="three">
+<figure><img src="img/android-receiving.png" alt="The phone receiving a file"><figcaption>The phone receiving</figcaption></figure>
+<figure><img src="img/android-done.png" alt="The phone has received the file"><figcaption>Received and saved</figcaption></figure>
+<figure><img src="img/android-settings.png" alt="The settings page of the phone app"><figcaption>Settings</figcaption></figure>
+</div>
+
+<h2>Claude Code over the phone's network</h2>
+<p>When the PC has no network connection, Claude Code can reach the Internet through the phone using the HDMI cable already in place. This needs an <b>NVIDIA</b> graphics card, and Claude Code must be installed and signed in on the PC.</p>
+<div class="two">
+<div>
+<h3>Pairing, once only</h3>
+<ol>
+<li>Open the app on the phone with the card plugged in, as for sending files.</li>
+<li>On the PC, open the <b>Claude</b> tab and turn on the switch.</li>
+<li>Both devices show a 6-digit code. If they are the same, confirm on the phone first, then click <b>The codes match</b> on the PC.</li>
+</ol>
+<h3>Every time</h3>
+<ol>
+<li>Turn on the switch and wait for <b>Connected</b>.</li>
+<li>Click <b>Open Claude Code…</b> and choose a working folder.</li>
+<li>When finished, turn off the switch or close the app.</li>
+</ol>
+</div>
+<figure><img src="img/desktop-claude.png" alt="The Claude tab with speeds, round trip and a list of requests"><figcaption>Speed, round trip and every request</figcaption></figure>
+</div>
+<ul>
+<li>A short reply takes about 12 to 20 seconds. Long texts are slower because the return path carries only about 170 bytes per second.</li>
+<li>Only a Claude Code window opened with this button, or with the command copied from the app, goes over HDMI. Browsers, MCP servers and terminal commands still use the PC's own network, and claude.ai connectors are off in this window.</li>
+<li>You can still send files while Claude is working.</li>
+<li>The content is encrypted on the cable, but the phone has to decrypt it to call the Internet. Pair only with a phone you own.</li>
+</ul>
+
+<h2>Settings on the phone</h2>
+<p>Tap the button in the top right corner.</p>
+<table>
+<tr><td>Save location</td><td>Download by default. If the folder you chose cannot be written to, the app saves to Download and tells you.</td></tr>
+<tr><td>Run in the background</td><td>On: keeps receiving while you use other apps. Off: receives only while the app is on screen.</td></tr>
+<tr><td>Let Claude use the network</td><td>Turn off to stop Claude Code on the PC from using the phone's network.</td></tr>
+<tr><td>Network to use</td><td>Automatic, Wi‑Fi only, or mobile data only. If the chosen network is unavailable, the app does not switch to the other one.</td></tr>
+<tr><td>Keep the screen on</td><td>The screen does not turn off while the app is open.</td></tr>
+<tr><td>Brightness</td><td>Follow system, lowest, or custom. Applies only while the app is open.</td></tr>
+<tr><td>Language</td><td>English or Vietnamese, from Android 13. Older versions follow the system language. On the PC, use the button next to the tabs.</td></tr>
+</table>
+
+<h2>Troubleshooting</h2>
+<table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>The PC says “Card not found”</td><td>Check that the card is plugged into the phone for power and that HDMI is in the graphics card. Press <kbd>Win + P</kbd> and choose <b>Extend</b>.</td></tr>
+<tr><td>The phone says “HDMI card not found”</td><td>Turn on OTG in the phone's settings if it has that option. Unplug and reconnect firmly, flip the USB‑C plug, or try another OTG adapter.</td></tr>
+<tr><td>The PC has finished but the phone has not</td><td>Click <b>Send again</b>. Make sure no window, notification or mouse pointer is on the card's display.</td></tr>
+<tr><td>“The graphics card is altering the signal colours”</td><td>Turn off Night light, HDR and any colour adjustment app. In NVIDIA Control Panel, under Change resolution, set <b>Output dynamic range</b> to <b>Full</b> for the card's display.</td></tr>
+<tr><td>“Signal lost, waiting for the PC to continue”</td><td>A loose cable, or the PC stopped. Check the cables and send again.</td></tr>
+<tr><td>Claude is “looking for the phone”</td><td>Open HDMI Data on the phone and wait about 15 seconds. If that does not help, unplug the card and plug it back in.</td></tr>
+<tr><td>Claude has no network</td><td>In the phone's settings, turn on <b>Let Claude use the network</b> and check the chosen network.</td></tr>
+<tr><td>New phone, or the app was reinstalled</td><td>Click <b>Pair again</b> in the Claude tab.</td></tr>
+<tr><td>A folder cannot be sent</td><td>Put it in a zip file and send that.</td></tr>
+<tr><td>The phone's battery drains quickly</td><td>The phone also powers the card. Use an OTG hub with a charging port, or tap <b>Turn off</b> in the app's notification when you are not using it.</td></tr>
+</table>
+
+<h2>Good to know</h2>
+<ul>
+<li>The speed is about 35 MB per second: roughly 2 GB per minute, and under 20 seconds for a file of a few hundred MB.</li>
+<li>Files can be up to 1 GB. Tested up to 500 MB; larger files may run the phone out of memory.</li>
+<li>When sending files, the PC cannot tell whether the phone has finished. Check the result on the phone.</li>
+<li>Files are not encrypted. For sensitive files, set a password on a zip file before sending.</li>
+</ul>
+</main>
+</body>
+</html>

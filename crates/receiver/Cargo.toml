@@ -1,0 +1,18 @@
+[package]
+name = "hdmi-data-receiver"
+description = "Android receiver core: reads the MS2130 card and rebuilds files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "hdmi_data_receiver"
+crate-type = ["cdylib"]
+
+[target.'cfg(any(target_os = "android", target_os = "linux"))'.dependencies]
+hdmi-data-core.workspace = true
+hdmi-data-link.workspace = true
+jni = "0.21"
+libc = "0.2"
+ureq = "3"

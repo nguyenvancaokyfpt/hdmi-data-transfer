@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn HDMI Data</title>
+<style>
+:root{--ink:#16241d;--muted:#52665b;--line:#cfdcd4;--bg:#f7faf8;--deep:#0e1b16;--lime:#b8ee4a;--green:#3c6b12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+header{background:var(--deep);color:#e6f2ea}
+header>div,main{max-width:860px;margin:0 auto;padding:0 24px}
+header>div{padding-top:44px;padding-bottom:40px}
+h1{margin:0 0 8px;font-size:38px;line-height:1.15;font-weight:600;color:var(--lime)}
+header p{margin:0;max-width:60ch;color:#c4d6cb}
+main{padding-bottom:64px}
+h2{margin:48px 0 12px;font-size:25px;line-height:1.25;font-weight:600}
+h3{margin:24px 0 4px;font-size:18px;font-weight:600}
+p,li{max-width:68ch}
+ol,ul{padding-left:24px}
+li{margin:7px 0}
+img{display:block;max-width:100%;border-radius:10px;background:var(--deep)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+figure{margin:18px 0 0}
+figcaption{margin-top:7px;font-size:15px;color:var(--muted)}
+.chain{width:100%;height:auto;margin:18px 0 6px}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+td:first-child{width:34%;font-weight:600}
+kbd{font:inherit;font-weight:600}
+@media(max-width:640px){.two,.three{grid-template-columns:1fr}.three img{max-width:300px}h1{font-size:31px}td:first-child{width:42%}}
+@media print{body{background:#fff;font-size:12pt}h2{break-after:avoid}figure,tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>HDMI Data</h1>
+<p>Gửi file từ máy tính Windows sang điện thoại Android qua dây HDMI và card thu hình. Claude Code trên máy tính cũng dùng được mạng của điện thoại qua dây này.</p>
+</div></header>
+<main>
+
+<h2>Cần có</h2>
+<ul>
+<li>Máy tính Windows 10 hoặc 11, 64-bit, còn trống một cổng HDMI trên card đồ họa.</li>
+<li>Card thu hình HDMI sang USB dùng chip <b>MacroSilicon MS2130</b>. Đã thử với card Waveshare. Card rẻ chip MS2109 không dùng được.</li>
+<li>Điện thoại Android 10 trở lên, chip ARM 64-bit, có hỗ trợ OTG. Đã thử trên Galaxy Note 8.</li>
+<li>Dây hoặc đầu nối HDMI, và đầu chuyển OTG USB‑C.</li>
+</ul>
+
+<h2>Cắm dây</h2>
+<svg class="chain" viewBox="0 0 820 120" role="img" aria-label="Máy tính nối HDMI tới card thu hình, card nối USB OTG tới điện thoại">
+<g font-family="Segoe UI,sans-serif" font-size="17" text-anchor="middle">
+<path d="M190 60H315M505 60H630" stroke="#3c6b12" stroke-width="3"/>
+<rect x="2" y="22" width="188" height="76" rx="10" fill="#0e1b16"/><text x="96" y="66" fill="#e6f2ea">Máy tính</text>
+<rect x="315" y="22" width="190" height="76" rx="10" fill="#0e1b16"/><text x="410" y="66" fill="#e6f2ea">Card thu hình</text>
+<rect x="630" y="22" width="188" height="76" rx="10" fill="#0e1b16"/><text x="724" y="66" fill="#e6f2ea">Điện thoại</text>
+<text x="252" y="48" fill="#16241d">HDMI</text><text x="567" y="48" fill="#16241d">USB, OTG</text>
+</g></svg>
+<ol>
+<li>Cắm HDMI vào cổng của <b>card đồ họa rời</b>. Nếu cắm vào cổng trên mainboard, máy có thể không nhận.</li>
+<li>Cắm đầu USB của card vào điện thoại qua đầu OTG. Điện thoại cấp điện cho card nên phải cắm bước này thì máy tính mới thấy card.</li>
+</ol>
+
+<h2>Cài đặt lần đầu</h2>
+<div class="two">
+<div>
+<h3>Trên điện thoại</h3>
+<ol>
+<li>Chép <b>HDMI Data.apk</b> sang điện thoại rồi mở để cài. Nếu máy hỏi, cho phép cài ứng dụng từ nguồn này.</li>
+<li>Mở app và bấm <b>Cho phép Máy ảnh</b>. Android xem card thu hình là máy ảnh USB; app không dùng camera của điện thoại.</li>
+<li>Bấm <b>OK</b> khi máy hỏi quyền dùng thiết bị USB. Tích ô mở mặc định để lần sau khỏi hỏi.</li>
+<li>Cho phép thông báo nếu muốn biết ngay khi có file mới.</li>
+</ol>
+</div>
+<div>
+<h3>Trên máy tính</h3>
+<ol>
+<li>Chép <b>HDMI Data.exe</b> vào chỗ bạn muốn. App chạy luôn, không cần cài.</li>
+<li>Nếu Windows hiện “Windows protected your PC”, bấm <b>More info</b> rồi <b>Run anyway</b>. Cảnh báo này xuất hiện vì app chưa có chữ ký số.</li>
+<li>Tắt <b>Night light</b> và <b>HDR</b> của Windows. Chúng đổi màu tín hiệu nên làm hỏng dữ liệu.</li>
+<li>Nên tắt <b>NVIDIA overlay</b> trong NVIDIA App, mục Settings, vì thông báo của nó che mất dữ liệu.</li>
+</ol>
+</div>
+</div>
+
+<h2>Gửi file</h2>
+<ol>
+<li>Điện thoại hiện <b>Sẵn sàng nhận file</b>. App chạy nền nên bạn có thể chuyển sang ứng dụng khác.</li>
+<li>Trên máy tính, mở app và xem góc trên có dòng <b>Card đã kết nối</b>. App tự chuyển màn hình của card sang 640×480 và trả lại khi đóng.</li>
+<li>Kéo thả một hoặc nhiều file vào cửa sổ. App gửi lần lượt rồi tự dừng.</li>
+<li>Điện thoại báo <b>Đã nhận xong</b> là file đã đủ và đúng với bản gốc.</li>
+</ol>
+<div class="two">
+<figure><img src="img/vi/desktop-idle.png" alt="App máy tính đang chờ file"><figcaption>Kéo thả file vào vùng này</figcaption></figure>
+<figure><img src="img/vi/desktop-sending.png" alt="App máy tính đang phát file 300 MB, 73%"><figcaption>Đang gửi</figcaption></figure>
+</div>
+<div class="three">
+<figure><img src="img/vi/android-receiving.png" alt="Điện thoại đang nhận, 69%"><figcaption>Điện thoại đang nhận</figcaption></figure>
+<figure><img src="img/vi/android-done.png" alt="Điện thoại đã nhận xong"><figcaption>Đã nhận và lưu xong</figcaption></figure>
+<figure><img src="img/vi/android-settings.png" alt="Trang cài đặt của app điện thoại"><figcaption>Trang Cài đặt</figcaption></figure>
+</div>
+
+<h2>Claude Code dùng mạng điện thoại</h2>
+<p>Khi máy tính không có mạng, Claude Code có thể gọi Internet qua điện thoại bằng chính dây HDMI đang cắm. Phần này cần card đồ họa <b>NVIDIA</b>, và máy tính đã cài, đăng nhập sẵn Claude Code.</p>
+<div class="two">
+<div>
+<h3>Ghép đôi, chỉ một lần</h3>
+<ol>
+<li>Mở app trên điện thoại, cắm card như khi gửi file.</li>
+<li>Trên máy tính, chọn thẻ <b>Claude</b> rồi bật công tắc.</li>
+<li>Hai máy hiện mã 6 số. Nếu giống nhau, xác nhận trên điện thoại trước, rồi bấm <b>Hai mã trùng nhau</b> trên máy tính.</li>
+</ol>
+<h3>Mỗi lần dùng</h3>
+<ol>
+<li>Bật công tắc, chờ dòng <b>Đã kết nối</b>.</li>
+<li>Bấm <b>Mở Claude Code…</b> và chọn thư mục làm việc.</li>
+<li>Dùng xong thì tắt công tắc hoặc đóng app.</li>
+</ol>
+</div>
+<figure><img src="img/vi/desktop-claude.png" alt="Thẻ Claude với tốc độ gửi, nhận, độ trễ và danh sách yêu cầu"><figcaption>Theo dõi tốc độ, độ trễ và từng yêu cầu</figcaption></figure>
+</div>
+<ul>
+<li>Trả lời ngắn mất khoảng 12 đến 20 giây. Bài viết dài chậm hơn vì đường về chỉ khoảng 170 byte mỗi giây.</li>
+<li>Chỉ Claude Code mở bằng nút này, hoặc bằng lệnh sao chép từ app, mới đi qua HDMI. Trình duyệt, MCP server và lệnh trong terminal vẫn dùng mạng của máy tính, còn connector của claude.ai được tắt trong cửa sổ này.</li>
+<li>Vẫn gửi file được trong lúc Claude đang chạy.</li>
+<li>Nội dung được mã hóa trên dây, nhưng điện thoại phải giải mã để gọi Internet. Chỉ ghép đôi với điện thoại của bạn.</li>
+</ul>
+
+<h2>Cài đặt trên điện thoại</h2>
+<p>Bấm nút ở góc trên bên phải.</p>
+<table>
+<tr><td>Nơi lưu file</td><td>Mặc định là Download. Nếu thư mục bạn chọn không ghi được, app lưu vào Download và báo cho bạn.</td></tr>
+<tr><td>Chạy nền</td><td>Bật: vẫn nhận khi mở ứng dụng khác. Tắt: chỉ nhận khi app đang mở trên màn hình.</td></tr>
+<tr><td>Giữ màn hình luôn bật</td><td>Màn hình không tự tắt khi đang mở app.</td></tr>
+<tr><td>Cho Claude dùng mạng</td><td>Tắt để chặn Claude Code trên máy tính dùng mạng điện thoại.</td></tr>
+<tr><td>Dùng mạng nào</td><td>Tự động, chỉ Wi‑Fi, hoặc chỉ mạng di động. Nếu mạng đã chọn không có, app không tự chuyển sang mạng kia.</td></tr>
+<tr><td>Ngôn ngữ</td><td>Tiếng Anh hoặc tiếng Việt, có từ Android 13. Bản cũ hơn theo ngôn ngữ của máy. Trên máy tính, bấm nút cạnh các thẻ.</td></tr>
+<tr><td>Độ sáng</td><td>Theo hệ thống, thấp nhất, hoặc tự chỉnh. Chỉ áp dụng khi đang mở app.</td></tr>
+</table>
+
+<h2>Khi gặp trục trặc</h2>
+<table>
+<tr><th>Hiện tượng</th><th>Cách xử lý</th></tr>
+<tr><td>Máy tính báo “Chưa thấy card”</td><td>Kiểm tra card đã cắm vào điện thoại để có điện chưa, và HDMI có nằm ở card đồ họa không. Nhấn <kbd>Win + P</kbd>, chọn <b>Extend</b>.</td></tr>
+<tr><td>Điện thoại báo “Chưa thấy card HDMI”</td><td>Bật OTG trong cài đặt điện thoại nếu có. Rút ra cắm chặt lại, thử đảo chiều đầu USB‑C hoặc đổi đầu OTG khác.</td></tr>
+<tr><td>Máy tính phát xong nhưng điện thoại chưa đủ</td><td>Bấm <b>Gửi lại</b>. Kiểm tra không có cửa sổ, thông báo hay con trỏ chuột nào nằm trên màn hình của card.</td></tr>
+<tr><td>“Card đồ họa đang đổi màu tín hiệu”</td><td>Tắt Night light, HDR và ứng dụng chỉnh màu màn hình. Trong NVIDIA Control Panel, mục Change resolution, đặt <b>Output dynamic range</b> là <b>Full</b> cho màn hình của card.</td></tr>
+<tr><td>“Mất tín hiệu, đang chờ máy tính phát tiếp”</td><td>Dây bị lỏng, hoặc máy tính đã dừng. Kiểm tra dây rồi gửi lại.</td></tr>
+<tr><td>Claude báo “đang tìm điện thoại”</td><td>Mở app HDMI Data trên điện thoại và đợi khoảng 15 giây. Nếu vẫn không được, rút card ra cắm lại.</td></tr>
+<tr><td>Claude báo chưa có mạng</td><td>Trong Cài đặt trên điện thoại, bật <b>Cho Claude dùng mạng</b> và xem lại mạng đã chọn.</td></tr>
+<tr><td>Đổi điện thoại, hoặc cài lại app</td><td>Bấm <b>Ghép đôi lại</b> trong thẻ Claude.</td></tr>
+<tr><td>Không gửi được thư mục</td><td>Nén thư mục thành file zip rồi gửi.</td></tr>
+<tr><td>Điện thoại nhanh hết pin</td><td>Điện thoại đang nuôi cả card. Dùng hub OTG có cổng sạc, hoặc bấm <b>Tắt</b> trên thông báo của app khi không dùng.</td></tr>
+</table>
+
+<h2>Nên biết</h2>
+<ul>
+<li>Tốc độ khoảng 35 MB mỗi giây: 1 phút gửi được chừng 2 GB, mỗi file vài trăm MB mất dưới 20 giây.</li>
+<li>Mỗi file tối đa 1 GB. Đã thử tới 500 MB; file lớn hơn có thể làm điện thoại hết bộ nhớ.</li>
+<li>Khi gửi file, máy tính không biết điện thoại đã nhận xong chưa. Hãy xem kết quả trên điện thoại.</li>
+<li>File gửi đi không được mã hóa. Với file nhạy cảm, hãy đặt mật khẩu cho file zip trước khi gửi.</li>
+</ul>
+</main>
+</body>
+</html>

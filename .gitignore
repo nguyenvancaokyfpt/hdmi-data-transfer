@@ -1,0 +1,14 @@
+# Build
+/target/
+/dist/
+.gradle/
+.kotlin/
+build/
+apps/android/app/src/main/jniLibs/
+
+# Local machine files and signing keys
+local.properties
+*.jks
+*.keystore
+.idea/
+.vscode/
