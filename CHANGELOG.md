@@ -2,7 +2,9 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.2.0-beta.2 (2027-01-01)
+
+Update both apps. This version has not been run with a real capture card yet. Please report how it works.
 
 ### Added
 

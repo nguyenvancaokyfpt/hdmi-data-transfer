@@ -12,4 +12,4 @@ body:
     id: version
     attributes:
       label: App version
-      placeholder: 1.2.0-beta.1
+      placeholder: 1.2.0-beta.2
