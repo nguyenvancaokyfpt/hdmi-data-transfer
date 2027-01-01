@@ -7,7 +7,7 @@ mod http;
 pub mod view;
 
 use crate::display::find_card;
-use hdmi_data_link::{down::{Blob, CANCELS, Control}, mux::{Msg, decode_all}, pair::{Offer, Paired, random}, session_cipher, up};
+use hdmi_data_link::{down::{Blob, CANCELS, Control}, limits::Limits, mux::{Msg, decode_all}, pair::{Offer, Paired, random}, session_cipher, up};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed};
@@ -50,6 +50,8 @@ pub struct Monitor {
     pub card_error: Option<String>,
     pub round_trip: Option<Duration>,
     pub requests: VecDeque<Request>,
+    /// Usage limits reported by the latest reply.
+    pub limits: Limits,
 }
 
 struct Pairing { offer: Offer, result: Option<Paired>, here: bool, there: bool }
@@ -94,7 +96,7 @@ impl Link {
         let link = Arc::new(Link {
             port, control: Default::default(), key: Mutex::new(key), pairing: Mutex::new(None), queue: Default::default(), waiting: Default::default(),
             next_id: AtomicU32::new(0), got: AtomicU32::new(0), stop: AtomicBool::new(false), down: AtomicU64::new(0), up: AtomicU64::new(0),
-            monitor: Mutex::new(Monitor { phase: Phase::Connecting, card_error: None, round_trip: None, requests: VecDeque::new() }),
+            monitor: Mutex::new(Monitor { phase: Phase::Connecting, card_error: None, round_trip: None, requests: VecDeque::new(), limits: Limits::default() }),
         });
         link.new_session(pair || key.is_none());
         let l = link.clone();

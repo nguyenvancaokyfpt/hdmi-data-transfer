@@ -147,6 +147,7 @@ fn relay(w: &mut TcpStream, link: &Link, id: u32, rx: &std::sync::mpsc::Receiver
         };
         match m {
             Msg::Head(status, h) => {
+                link.monitor().limits.update(&h);
                 link.update(id, |r| (r.step, r.first) = (Step::Receiving, Some(r.at.elapsed().as_secs_f32())));
                 write!(w, "HTTP/1.1 {status} OK\r\n{}transfer-encoding: chunked\r\n\r\n", h.lines().map(|l| format!("{l}\r\n")).collect::<String>())?;
                 started = true;

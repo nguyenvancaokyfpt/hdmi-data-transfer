@@ -114,6 +114,7 @@ dùng Wi-Fi hay mạng di động. Có thể gửi file cùng lúc với Claude.
 > - Máy tính cần driver đồ họa được hỗ trợ, vì app đọc kênh DDC qua driver. Xem [Tương thích](#tương-thích).
 > - Chỉ lời gọi API của Claude Code đi qua HDMI. Đăng nhập, tải trang web, MCP server và lệnh trong terminal vẫn dùng mạng của máy tính.
 > - Connector của claude.ai được tắt trong cửa sổ này, vì Claude Code phải gọi thẳng Anthropic để tải chúng.
+> - `/usage` không hiện được hạn mức trong cửa sổ này, vì Claude Code phải hỏi thẳng Anthropic. Thay vào đó thẻ **Claude** hiện hạn mức 5 giờ và 7 ngày sau câu trả lời đầu tiên. Cần app điện thoại cùng phiên bản.
 > - Trả lời dài sẽ chậm: khoảng 170 byte đã nén mỗi giây.
 > - Điện thoại giải mã yêu cầu để gọi API, nên chỉ ghép đôi với điện thoại của bạn.
 

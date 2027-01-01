@@ -4,6 +4,10 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+### Added
+
+- The Claude tab shows how much of the 5-hour and 7-day usage limits is used and when they reset. Update the phone app too.
+
 ### Fixed
 
 - The PC app recognises MS2130 cards whose display is named "HDMI TO USB" instead of MACROSILICON.

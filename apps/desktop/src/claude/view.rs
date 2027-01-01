@@ -1,9 +1,10 @@
 //! The "Claude" tab: on/off, pairing, opening Claude Code and watching the link.
 use super::{Link, Phase, Request, Step, is_paired, remember_enabled};
-use crate::{SendView, bytes, i18n::{decimal, tr}};
+use crate::{SendView, bytes, i18n::{decimal, moment, tr}};
 use gpui_kit::component::{ActiveTheme, Disableable, Sizable, alert::Alert, button::*, h_flex, switch::Switch, v_flex};
 use gpui_kit::{prelude::FluentBuilder as _, *};
-use std::{collections::VecDeque, path::Path, sync::{Arc, atomic::Ordering::Relaxed}, time::Instant};
+use hdmi_data_link::limits::Window as Limit;
+use std::{collections::VecDeque, path::Path, sync::{Arc, atomic::Ordering::Relaxed}, time::{Instant, SystemTime}};
 
 #[derive(Default)]
 pub struct Panel {
@@ -160,6 +161,12 @@ impl SendView {
                     .child(stat(tr("Round trip"), latency, tr("measured every 3 seconds").into(), cx))
                     .child(stat(tr("In progress"), busy.to_string(), tr!("recent requests: {}", m.requests.len()), cx)),
             )
+            .when(m.limits != Default::default(), |this| this.child(
+                h_flex()
+                    .gap_4()
+                    .children(m.limits.five_hours.map(|l| limit(tr("5-hour limit"), l, cx)))
+                    .children(m.limits.seven_days.map(|l| limit(tr("7-day limit"), l, cx))),
+            ))
             .child(
                 h_flex()
                     .gap_3()
@@ -192,6 +199,13 @@ fn stat(label: SharedString, value: String, detail: SharedString, cx: &App) -> i
         .child(div().text_xs().text_color(cx.theme().muted_foreground).child(label))
         .child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child(value))
         .child(div().text_xs().text_color(cx.theme().muted_foreground).child(detail))
+}
+
+/// Once a window has reset, its old figure means nothing until the next reply.
+fn limit(label: SharedString, l: Limit, cx: &App) -> impl IntoElement {
+    let now = SystemTime::UNIX_EPOCH.elapsed().map_or(0, |d| d.as_secs());
+    if l.reset <= now { return stat(label, "–".into(), tr("has reset, updates with the next reply"), cx); }
+    stat(label, tr!("{}% used", format!("{:.0}", l.used)).to_string(), tr!("resets at {}", moment(l.reset, now)), cx)
 }
 
 fn request(r: &Request, cx: &App) -> impl IntoElement {

@@ -115,6 +115,7 @@ access, or limit it to Wi-Fi or mobile data. Files can be sent while Claude is w
 > - The PC needs a supported graphics driver, because the app reads the DDC channel through it. See [Compatibility](#compatibility).
 > - Only Claude Code's API calls go over HDMI. Signing in, fetching web pages, MCP servers and terminal commands still use the PC's own network.
 > - claude.ai connectors are turned off in this window, because Claude Code would contact Anthropic directly to load them.
+> - `/usage` cannot show your limits in this window, because Claude Code would ask Anthropic for them directly. The **Claude** tab shows the 5-hour and 7-day limits instead, after the first reply. This needs the same version of the phone app.
 > - Long replies are slow: about 170 compressed bytes per second.
 > - The phone decrypts requests in order to call the API, so pair only with a phone you own.
 

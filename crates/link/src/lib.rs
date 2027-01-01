@@ -3,6 +3,7 @@
 //! PC to phone: 640x480 frames, the first block is control, the rest is fountain code (~35 MB/s).
 //! Phone to PC: bytes written to the card's EDID RAM, which the PC reads over DDC (~170 bytes/s).
 pub mod down;
+pub mod limits;
 pub mod mux;
 pub mod pair;
 pub mod up;

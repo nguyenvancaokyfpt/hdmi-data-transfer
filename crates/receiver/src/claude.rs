@@ -2,7 +2,7 @@
 //!
 //! Shares the card connection with the file receiver. No root needed: everything uses the fd Android hands out.
 use crate::uvc;
-use hdmi_data_link::{Cipher, down::Receiver, mux::{Events, Msg, Queue}, pair::{Answer, Paired}, session_cipher, up};
+use hdmi_data_link::{Cipher, down::Receiver, limits::keep, mux::{Events, Msg, Queue}, pair::{Answer, Paired}, session_cipher, up};
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::PathBuf;
@@ -14,8 +14,6 @@ const API: &str = "https://api.anthropic.com";
 const EDID: u16 = 0xF900;
 /// With no control frame for this long, the PC is considered gone.
 const LOST: Duration = Duration::from_secs(15);
-/// Headers worth sending back; the rest are dropped to save bandwidth.
-const KEEP: [&str; 4] = ["content-type", "request-id", "retry-after", "x-should-retry"];
 
 #[derive(Default)]
 struct State {
@@ -183,7 +181,7 @@ impl Claude {
         let mut res = if body.is_empty() { agent.run(b.body(()).map_err(bad)?) } else { agent.run(b.body(body).map_err(bad)?) }
             .map_err(|e| format!("Could not reach the Claude server: {e}"))?;
         self.sent.fetch_add(req.len() as u64, Relaxed);
-        let h: Vec<String> = res.headers().iter().filter(|(k, _)| KEEP.contains(&k.as_str())).map(|(k, v)| format!("{k}: {}", v.to_str().unwrap_or(""))).collect();
+        let h: Vec<String> = res.headers().iter().filter(|(k, _)| keep(k.as_str())).map(|(k, v)| format!("{k}: {}", v.to_str().unwrap_or(""))).collect();
         let sse = res.headers().get("content-type").is_some_and(|v| v.as_bytes().starts_with(b"text/event-stream"));
         if !self.push(session, id, Msg::Head(res.status().as_u16(), h.join("\n"))) { return Ok(()); }
         let mut events = Events::default();
