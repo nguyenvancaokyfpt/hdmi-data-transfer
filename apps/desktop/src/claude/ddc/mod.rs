@@ -6,7 +6,7 @@ mod amd;
 mod intel;
 mod nvidia;
 
-use crate::display::{Gpu, gpu_of};
+use crate::display::{CARD_ID, Gpu, gpu_of};
 use std::{ffi::{CStr, c_void}, ptr::null_mut};
 use windows_sys::{Win32::System::LibraryLoader::*, core::{PCSTR, PCWSTR}, w};
 
@@ -103,11 +103,14 @@ impl Driver {
     }
 }
 
-/// The display's name is in the second half of the first EDID block, which the phone never changes.
+/// The display's maker, product and name are in the first EDID block, which the phone never changes.
 fn is_card(reader: &impl Reader) -> Result<bool, i32> {
     let mut name = [0; 64];
     reader.read(0x40, &mut name)?;
-    Ok(name.windows(12).any(|w| w.eq_ignore_ascii_case(b"MACROSILICON")))
+    if name.windows(12).any(|w| w.eq_ignore_ascii_case(b"MACROSILICON")) { return Ok(true); }
+    let mut start = [0; 64];
+    reader.read(0, &mut start)?;
+    Ok(start[8..12] == CARD_ID)
 }
 
 /// Stand-ins for the drivers: output 0 has nothing connected, output 1 an ordinary monitor, output 2 the card.
@@ -138,6 +141,21 @@ mod tests {
             reader.read(offset, &mut b).unwrap();
             assert_eq!(b, edid()[offset as usize..][..64]);
         }
+    }
+
+    #[test]
+    fn card_with_another_name_is_found() {
+        struct Fake([u8; 256]);
+        impl Reader for Fake {
+            fn read(&self, offset: u8, buf: &mut [u8]) -> Result<(), i32> {
+                buf.copy_from_slice(&self.0[offset as usize..][..buf.len()]);
+                Ok(())
+            }
+        }
+        let mut e = [b'x'; 256];
+        assert_eq!(is_card(&Fake(e)), Ok(false));
+        e[8..12].copy_from_slice(&CARD_ID);
+        assert_eq!(is_card(&Fake(e)), Ok(true));
     }
 
     #[test]

@@ -39,6 +39,7 @@ mod tests {
     #[test]
     fn reads_the_hardware() {
         let r = super::build();
+        println!("{r}"); // shown with --nocapture
         assert!(!r.contains("CPU: unknown") && !r.contains("build unknown"));
     }
 }

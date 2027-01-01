@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Fixed
+
+- The PC app recognises MS2130 cards whose display is named "HDMI TO USB" instead of MACROSILICON.
+
 ## 1.2.0-beta.1 (2026-12-30)
 
 Intel and AMD support has only been tested against stand-in drivers. Please report how it works on your PC.

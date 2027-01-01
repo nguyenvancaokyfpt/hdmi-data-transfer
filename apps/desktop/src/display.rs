@@ -44,7 +44,16 @@ pub fn gpu_of(device: &[u16; 32]) -> Gpu {
     }
 }
 
-/// The active display named MACROSILICON (the capture card's chip).
+/// Bytes 8 to 11 of the EDID (maker HJW, product 2130) on MS2130 cards sold under another name, such as "HDMI TO USB".
+/// That name alone is not enough: cards with other chips may use it too.
+pub const CARD_ID: [u8; 4] = [0x21, 0x57, 0x30, 0x21];
+
+/// Whether a display is the capture card, from its name and the maker and product bytes of its EDID.
+pub fn is_card(name: &str, id: [u8; 4]) -> bool {
+    name.to_uppercase().contains("MACROSILICON") || id == CARD_ID
+}
+
+/// The active display that is the capture card.
 pub fn find_card() -> Option<Card> {
     unsafe {
         let (mut np, mut nm) = (0, 0);
@@ -62,7 +71,11 @@ pub fn find_card() -> Option<Card> {
             t.header.size = size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32;
             t.header.adapterId = p.targetInfo.adapterId;
             t.header.id = p.targetInfo.id;
-            if DisplayConfigGetDeviceInfo(&mut t.header) != 0 || !text(&t.monitorFriendlyDeviceName).to_uppercase().contains("MACROSILICON") {
+            if DisplayConfigGetDeviceInfo(&mut t.header) != 0 {
+                continue;
+            }
+            let ([a, b], [c, d]) = (t.edidManufactureId.to_le_bytes(), t.edidProductCodeId.to_le_bytes());
+            if !is_card(&text(&t.monitorFriendlyDeviceName), [a, b, c, d]) {
                 continue;
             }
             let mut s: DISPLAYCONFIG_SOURCE_DEVICE_NAME = zeroed();
@@ -95,5 +108,18 @@ pub fn set_mode(card: &Card, [width, height, rate]: [u32; 3]) -> Result<[u32; 3]
             DISP_CHANGE_SUCCESSFUL => Ok(old),
             _ => Err("Could not switch the card's display to 640×480".into()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognises_the_card() {
+        assert!(is_card("MACROSILICON", [0; 4]));
+        assert!(is_card("HDMI TO USB", CARD_ID));
+        assert!(!is_card("HDMI TO USB", [0x21, 0x57, 0x09, 0x21]));
+        assert!(!is_card("DELL U2724DE", [0x10, 0xAC, 0xDF, 0x42]));
     }
 }
