@@ -44,7 +44,7 @@ pub fn gpu_of(device: &[u16; 32]) -> Gpu {
     }
 }
 
-/// Bytes 8 to 11 of the EDID (maker HJW, product 2130) on MS2130 cards sold under another name, such as "HDMI TO USB".
+/// Bytes 8 to 11 of the EDID (maker HJW, product 2130) on cards sold under another name, such as "HDMI TO USB" (MS2130) or "HD TO USB" (MS2130S).
 /// That name alone is not enough: cards with other chips may use it too.
 pub const CARD_ID: [u8; 4] = [0x21, 0x57, 0x30, 0x21];
 
@@ -119,6 +119,7 @@ mod tests {
     fn recognises_the_card() {
         assert!(is_card("MACROSILICON", [0; 4]));
         assert!(is_card("HDMI TO USB", CARD_ID));
+        assert!(is_card("HD TO USB", CARD_ID)); // MS2130S
         assert!(!is_card("HDMI TO USB", [0x21, 0x57, 0x09, 0x21]));
         assert!(!is_card("DELL U2724DE", [0x10, 0xAC, 0xDF, 0x42]));
     }

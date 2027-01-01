@@ -2,4 +2,7 @@
 <resources>
     <!-- MacroSilicon MS2130: 345F:2130 -->
     <usb-device vendor-id="13407" product-id="8496" />
+    <!-- MacroSilicon MS2130S: 345F:2132, and sold by UGREEN as 2B89:5348 -->
+    <usb-device vendor-id="13407" product-id="8498" />
+    <usb-device vendor-id="11145" product-id="21320" />
 </resources>

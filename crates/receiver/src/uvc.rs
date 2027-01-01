@@ -1,10 +1,10 @@
-//! Reads the uncompressed YUYV stream from the MS2130 card directly through usbdevfs (no system driver needed).
+//! Reads the uncompressed YUYV stream from the MS2130 or MS2130S card directly through usbdevfs (no system driver needed).
 //!
 //! The transparent-mode registers were discovered by Steve Markgraf's hsdaoh project:
 //! https://github.com/steve-m/hsdaoh
 use libc::{c_int, c_uint, c_ulong, c_void};
 use std::io::{Error, Result};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, atomic::{AtomicBool, Ordering}};
 
 #[repr(C)]
 struct Ctrl { typ: u8, req: u8, value: u16, index: u16, len: u16, timeout: u32, data: *mut c_void }
@@ -73,33 +73,122 @@ fn control(fd: c_int, typ: u8, req: u8, value: u16, index: u16, data: &mut [u8])
     ioctl(fd, CONTROL, &mut c).map(|n| n as usize)
 }
 
-/// Writes one chip register over HID. Takes about 4 ms. Only touches RAM, never the flash.
-pub fn write_register(fd: c_int, addr: u16, value: u8) -> Result<()> {
-    let [hi, lo] = addr.to_be_bytes();
-    control(fd, 0x21, 0x09, 0x03B6, 4, &mut [0xB6, hi, lo, value, 0, 0, 0, 0]).map(|_| ()) // SET_REPORT feature
-}
+/// The chip families differ in how registers are reached over HID and where the picture registers are.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Chip { Ms2130, Ms2130s }
 
-pub fn read_register(fd: c_int, addr: u16) -> Result<u8> {
-    let ([hi, lo], mut r) = (addr.to_be_bytes(), [0u8; 8]);
-    control(fd, 0x21, 0x09, 0x03B5, 4, &mut [0xB5, hi, lo, 0, 0, 0, 0, 0])?;
-    control(fd, 0xA1, 0x01, 0x0300, 4, &mut r)?;
-    Ok(r[3])
-}
-
-/// Turns on transparent mode: the card returns exact pixel values with no colour processing, sharpening or scaling.
-/// The card forgets it when the HDMI signal changes, so call this again then. The HID interface (number 4) must be claimed.
-pub fn set_transparent(fd: c_int) -> Result<()> {
-    const REGS: [(u16, u8); 8] = [
-        (0xF039, 0x00), (0xF030, 0x02), // treat the input as YCbCr 4:2:2: byte 1 = G channel, byte 2 = R channel
-        (0xF6B0, 0x00),                 // sharpening off
-        (0xF6BE, 0x11), (0xF6BF, 0x11), // brightness and colour adjustment off
-        (0xF65C, 0x10), (0xF65E, 0x10), // horizontal and vertical scaling off
-        (0xF600, 0x80),                 // chroma interpolation off
-    ];
-    for (addr, value) in REGS {
-        write_register(fd, addr, value)?;
+impl Chip {
+    /// Chip and HID interface number, from the card's USB descriptors. None means no command may be sent:
+    /// an MS2130S takes a report in the MS2130 format for a flash write and damages its own firmware.
+    /// The size of the HID report descriptor tells the formats apart, also on cards sold under another USB ID.
+    pub fn find(desc: &[u8]) -> Option<(Chip, u8)> {
+        let id = desc.get(8..12)?;
+        let (mut i, mut hid) = (0, None);
+        while i + 2 <= desc.len() {
+            let n = desc[i] as usize;
+            if n < 2 || i + n > desc.len() { break; }
+            let d = &desc[i..i + n];
+            match d[1] {
+                4 if n >= 9 => hid = (d[5] == 3).then_some(d[2]),
+                0x21 if n >= 9 && d[6] == 0x22 => if let Some(interface) = hid {
+                    let chip = match u16::from_le_bytes([d[7], d[8]]) {
+                        54 => Chip::Ms2130s,
+                        23 => Chip::Ms2130,
+                        _ if id == [0x5F, 0x34, 0x30, 0x21] => Chip::Ms2130, // 345F:2130
+                        _ => return None,
+                    };
+                    return Some((chip, interface));
+                },
+                _ => {}
+            }
+            i += n;
+        }
+        None
     }
-    Ok(())
+
+    /// HID feature report carrying a command: its wValue and bytes.
+    fn report(self, op: u8, addr: u16, value: u8) -> (u16, Vec<u8>) {
+        let [hi, lo] = addr.to_be_bytes();
+        let command = [op, hi, lo, value, 0, 0, 0, 0];
+        match self {
+            Chip::Ms2130 => (0x0300 | op as u16, command.to_vec()),
+            Chip::Ms2130s => (0x0301, [&[1], &command[..]].concat()),
+        }
+    }
+}
+
+const READ: u8 = 0xB5;
+const WRITE: u8 = 0xB6;
+
+/// Register access to an open card. Only touches RAM, never the flash.
+pub struct Card {
+    pub fd: c_int,
+    chip: Chip,
+    hid: u16,
+    /// A read takes two transfers that must not be mixed with another thread's.
+    busy: Mutex<()>,
+}
+
+impl Card {
+    pub fn new(fd: c_int, (chip, hid): (Chip, u8)) -> Card { Card { fd, chip, hid: hid as u16, busy: Mutex::new(()) } }
+
+    /// Writes one register. Takes about 4 ms.
+    pub fn write(&self, addr: u16, value: u8) -> Result<()> {
+        let (report, mut data) = self.chip.report(WRITE, addr, value);
+        let _busy = self.busy.lock().unwrap();
+        control(self.fd, 0x21, 0x09, report, self.hid, &mut data).map(|_| ()) // SET_REPORT feature
+    }
+
+    pub fn read(&self, addr: u16) -> Result<u8> {
+        let (report, mut data) = self.chip.report(READ, addr, 0);
+        let _busy = self.busy.lock().unwrap();
+        control(self.fd, 0x21, 0x09, report, self.hid, &mut data)?;
+        match self.chip {
+            Chip::Ms2130 => {
+                let mut r = [0u8; 8];
+                control(self.fd, 0xA1, 0x01, 0x0300, self.hid, &mut r)?;
+                Ok(r[3])
+            }
+            Chip::Ms2130s => {
+                let mut r = [0u8; 9];
+                control(self.fd, 0xA1, 0x01, 0x0301, self.hid, &mut r)?;
+                if r[1..4] != data[1..4] { return Err(msg("The card answered another command")); }
+                Ok(r[4])
+            }
+        }
+    }
+
+    /// Turns one bit on or off. The MS2130S may use the other bits, so they are kept there.
+    pub fn switch(&self, addr: u16, bit: u8, on: bool) -> Result<()> {
+        let other = if self.chip == Chip::Ms2130s { self.read(addr)? & !bit } else { 0 };
+        self.write(addr, if on { other | bit } else { other })
+    }
+
+    /// Turns on transparent mode: the card returns exact pixel values with no colour processing, sharpening or scaling.
+    /// The card forgets it when the HDMI signal changes, so call this again then.
+    /// `all`: also the MS2130S registers that hsdaoh sets only once per stream.
+    pub fn set_transparent(&self, all: bool) -> Result<()> {
+        let (always, once): (&[(u16, u8)], &[(u16, u8)]) = match self.chip {
+            Chip::Ms2130 => (&[
+                (0xF039, 0x00), (0xF030, 0x02), // treat the input as YCbCr 4:2:2: byte 1 = G channel, byte 2 = R channel
+                (0xF6B0, 0x00),                 // sharpening off
+                (0xF6BE, 0x11), (0xF6BF, 0x11), // brightness and colour adjustment off
+                (0xF65C, 0x10), (0xF65E, 0x10), // horizontal and vertical scaling off
+                (0xF600, 0x80),                 // chroma interpolation off
+            ], &[]),
+            Chip::Ms2130s => (&[
+                (0xF130, 0x12),                 // treat the input as YCbCr 4:2:2
+                (0xFC80, 0x00),                 // sharpening off
+                (0xFC8E, 0x11), (0xFC8F, 0x11), // brightness and colour adjustment off
+            ], &[
+                (0xF618, 0x11), (0xF135, 0x0A), // chroma interpolation off
+            ]),
+        };
+        for &(addr, value) in always.iter().chain(if all { once } else { &[] }) {
+            self.write(addr, value)?;
+        }
+        Ok(())
+    }
 }
 
 /// Negotiates the format and returns the largest payload transfer size.
@@ -250,6 +339,40 @@ pub fn stream(fd: c_int, m: &Mode, frame: usize, stop: &AtomicBool, mut out: imp
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Device descriptor, a video interface, then the HID interface with a report descriptor of `len` bytes.
+    fn descriptors(id: [u8; 4], len: u8) -> Vec<u8> {
+        let mut d = vec![18, 1, 0, 3, 0, 0, 0, 9];
+        d.extend(id);
+        d.extend([0; 6]);
+        d.extend([9, 4, 1, 0, 1, 14, 2, 0, 0]);
+        d.extend([9, 4, 4, 0, 1, 3, 0, 0, 0]);
+        d.extend([9, 0x21, 0x10, 1, 0, 1, 0x22, len, 0]);
+        d
+    }
+
+    #[test]
+    fn tells_the_chips_apart() {
+        let (ms2130, ms2130s, ugreen) = ([0x5F, 0x34, 0x30, 0x21], [0x5F, 0x34, 0x32, 0x21], [0x89, 0x2B, 0x48, 0x53]);
+        assert_eq!(Chip::find(&descriptors(ms2130, 23)), Some((Chip::Ms2130, 4)));
+        assert_eq!(Chip::find(&descriptors(ms2130, 30)), Some((Chip::Ms2130, 4)));
+        assert_eq!(Chip::find(&descriptors(ms2130s, 54)), Some((Chip::Ms2130s, 4)));
+        assert_eq!(Chip::find(&descriptors(ugreen, 54)), Some((Chip::Ms2130s, 4)));
+        // Unknown: send nothing
+        assert_eq!(Chip::find(&descriptors(ms2130s, 30)), None);
+        assert_eq!(Chip::find(&descriptors(ms2130, 23)[..27]), None);
+        assert_eq!(Chip::find(&[]), None);
+    }
+
+    /// Any other wValue makes an MS2130S write to its flash.
+    #[test]
+    fn ms2130s_only_gets_numbered_reports() {
+        for op in [READ, WRITE] {
+            assert_eq!(Chip::Ms2130s.report(op, 0xF900, 7), (0x0301, vec![1, op, 0xF9, 0x00, 7, 0, 0, 0, 0]));
+        }
+        assert_eq!(Chip::Ms2130.report(WRITE, 0xF900, 7), (0x03B6, vec![WRITE, 0xF9, 0x00, 7, 0, 0, 0, 0]));
+        assert_eq!(Chip::Ms2130.report(READ, 0xF900, 0), (0x03B5, vec![READ, 0xF9, 0x00, 0, 0, 0, 0, 0]));
+    }
 
     #[test]
     fn ghep_khung_theo_fid_va_eof() {

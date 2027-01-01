@@ -1,7 +1,7 @@
 //! Claude Code over HDMI: requests arrive as video, go to the API over the phone's network, and replies return through the EDID.
 //!
 //! Shares the card connection with the file receiver. No root needed: everything uses the fd Android hands out.
-use crate::uvc;
+use crate::uvc::Card;
 use hdmi_data_link::{Cipher, down::Receiver, limits::keep, mux::{Events, Msg, Queue}, pair::{Answer, Paired}, session_cipher, up};
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
@@ -35,7 +35,7 @@ struct State {
 }
 
 pub struct Claude {
-    fd: i32,
+    card: Arc<Card>,
     dir: PathBuf,
     key: Mutex<Option<[u8; 32]>>,
     state: Mutex<State>,
@@ -54,9 +54,9 @@ fn agent() -> ureq::Agent {
 }
 
 impl Claude {
-    pub fn new(fd: i32, dir: PathBuf) -> Claude {
+    pub fn new(card: Arc<Card>, dir: PathBuf) -> Claude {
         let key = std::fs::read(dir.join("claude.key")).ok().and_then(|k| k.try_into().ok());
-        Claude { fd, dir, key: Mutex::new(key), state: Default::default(), wake: Condvar::new(), network: Mutex::new(None), agent: Mutex::new(agent()),
+        Claude { card, dir, key: Mutex::new(key), state: Default::default(), wake: Condvar::new(), network: Mutex::new(None), agent: Mutex::new(agent()),
             error: Default::default(), total: AtomicU64::new(0), sent: AtomicU64::new(0), received: AtomicU64::new(0) }
     }
 
@@ -204,7 +204,7 @@ impl Claude {
 
     /// The only thread that writes the EDID. At most two unacknowledged packets, one per slot.
     pub fn talk(&self, stopped: impl Fn() -> bool) {
-        let mut edid = Edid { fd: self.fd, saved: self.dir.join("edid.bin"), original: None, now: HashMap::new() };
+        let mut edid = Edid { card: self.card.clone(), saved: self.dir.join("edid.bin"), original: None, now: HashMap::new() };
         let (mut session, mut seq, mut squeeze) = (0, 1u32, up::Squeeze::new());
         let mut key: Option<Cipher> = None;
         let mut pending: Vec<Vec<u8>> = vec![];
@@ -257,7 +257,7 @@ impl Claude {
 
 /// The card's EDID RAM. Keeps the original and always puts it back.
 struct Edid {
-    fd: i32,
+    card: Arc<Card>,
     saved: PathBuf,
     original: Option<Vec<u8>>,
     /// Slots changed so far and their current values, to skip bytes that are already right (4 ms each).
@@ -269,22 +269,21 @@ pub fn valid_edid(e: &[u8]) -> bool {
 }
 
 impl Edid {
-    fn write(&self, a: u16, v: u8) -> bool { uvc::write_register(self.fd, a, v).is_ok() }
+    fn write(&self, a: u16, v: u8) -> bool { self.card.write(a, v).is_ok() }
 
     /// While `f` runs, the RAM belongs to the chip and the PC cannot read it.
     fn edit<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
-        self.write(0xF062, 0x80);
+        let _ = self.card.switch(0xF062, 0x80, true);
         let r = f(self);
-        self.write(0xF062, 0x00);
+        let _ = self.card.switch(0xF062, 0x80, false);
         r
     }
 
     /// Reads the original EDID once, and trusts it only if the checksums are valid.
     fn prepare(&mut self) -> Result<(), String> {
         if self.original.is_some() { return Ok(()); }
-        self.write(0xF063, 0x08); // let the PC access it over I2C
-        let fd = self.fd;
-        let e: Vec<u8> = self.edit(|_| (0..256).map(|i| uvc::read_register(fd, EDID + i).unwrap_or(0)).collect());
+        let _ = self.card.switch(0xF063, 0x08, true); // let the PC access it over I2C
+        let e: Vec<u8> = self.edit(|s| (0..256).map(|i| s.card.read(EDID + i).unwrap_or(0)).collect());
         let e = if valid_edid(&e) {
             let _ = std::fs::write(&self.saved, &e);
             e

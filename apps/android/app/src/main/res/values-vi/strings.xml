@@ -4,7 +4,7 @@
     <string name="folder_unusable">Không dùng được thư mục này. Hãy chọn thư mục khác.</string>
     <string name="no_app">Không có ứng dụng mở được loại file này. File nằm trong %1$s.</string>
     <string name="card_open_failed">Không mở được card</string>
-    <string name="card_unsupported">Card này không được hỗ trợ. Cần card chip MS2130.</string>
+    <string name="card_unsupported">Card này không được hỗ trợ. Cần card chip MS2130 hoặc MS2130S.</string>
     <string name="card_in_use">Card đang bị ứng dụng khác dùng</string>
     <string name="save_failed">Không lưu được %1$s: %2$s</string>
     <string name="interrupted">Lần gửi trước (%1$s) bị dừng giữa chừng.</string>
@@ -80,7 +80,7 @@
     <string name="lowest">Thấp nhất</string>
     <string name="custom">Tự chỉnh</string>
     <string name="brightness_level">Mức sáng màn hình</string>
-    <string name="core_no_yuyv">Card này không có chế độ YUYV 640x480. Ứng dụng chỉ hỗ trợ card chip MS2130.</string>
+    <string name="core_no_yuyv">Card này không có chế độ YUYV 640x480. Ứng dụng chỉ hỗ trợ card chip MS2130 và MS2130S.</string>
     <string name="core_no_payload">Card không trả kích thước đợt truyền</string>
     <string name="core_no_picture">Card không gửi hình trong 5 giây</string>
     <string name="core_unplugged">Card đã bị rút</string>

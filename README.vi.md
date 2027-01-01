@@ -27,7 +27,7 @@ Cũng qua dây đó, [Claude Code trên máy tính dùng được mạng của �
 ```mermaid
 flowchart LR
     PC["<b>Máy tính Windows</b><br/>App HDMI Data<br/>cổng HDMI của card đồ họa"]
-    CARD["<b>Card thu hình</b><br/>chip MS2130"]
+    CARD["<b>Card thu hình</b><br/>chip MS2130 hoặc MS2130S"]
     PHONE["<b>Điện thoại Android</b><br/>App HDMI Data"]
     PC -- "HDMI<br/>640×480, 60 Hz" --> CARD
     CARD -- "USB qua đầu OTG<br/>hình thô YUYV, 36,9 MB/s" --> PHONE
@@ -37,7 +37,7 @@ flowchart LR
 | Thiết bị | Yêu cầu |
 |---|---|
 | Máy tính | Windows 10/11 64-bit, một cổng HDMI trống trên card đồ họa, hoặc trên mainboard nếu dùng đồ họa tích hợp |
-| Card thu hình | Chip **MacroSilicon MS2130** (USB `345F:2130`). Card MS2109 chỉ có hình nén nên không dùng được |
+| Card thu hình | Chip **MacroSilicon MS2130** (USB `345F:2130`), hoặc 🧪 **MS2130S** (USB `345F:2132`, thường bán với tên "4K 60Hz"), xem [Tương thích](#tương-thích). Card MS2109 chỉ có hình nén nên không dùng được |
 | Điện thoại | Android 10 trở lên, ARM 64-bit, có OTG. Không cần root |
 
 ## Cài đặt và sử dụng
@@ -61,6 +61,9 @@ sàng** trong Cài đặt.
 > nếu phát hiện tình trạng này.
 
 ## Tương thích
+
+**Card thu hình:** MS2130 đã thử thật. MS2130S đang là beta: được thêm theo tài liệu công khai, chưa thử trên card thật. Cần phiên bản mới
+hơn 1.2.0-beta.1, vì các bản cũ gửi cho chip này những lệnh có thể làm hỏng bộ nhớ flash của card.
 
 App chạy trên mọi CPU Intel hoặc AMD 64-bit. Điều quyết định là đồ họa nào đang xuất ra cổng HDMI bạn dùng.
 
@@ -251,7 +254,8 @@ APK phải ký bằng một khóa cố định thì người dùng mới cập n
 
 ## Ghi nhận
 
-- [hsdaoh](https://github.com/steve-m/hsdaoh) của Steve Markgraf tìm ra các thanh ghi bật chế độ trong suốt của MS2130. Dự án này tự viết mã riêng dựa trên thông tin đó.
+- [hsdaoh](https://github.com/steve-m/hsdaoh) của Steve Markgraf tìm ra các thanh ghi bật chế độ trong suốt của MS2130 và MS2130S. Dự án này tự viết mã riêng dựa trên thông tin đó.
+- [libre213x](https://github.com/libre213x/libre213x) và [open-ms213x](https://github.com/columna1/open-ms213x) ghi lại MS2130S khác MS2130 ở đâu.
 - [raptorq](https://github.com/cberner/raptorq), [gpui-kit](https://github.com/longbridge/gpui-kit), Jetpack Compose.
 
 ## Giấy phép

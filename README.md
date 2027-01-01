@@ -28,7 +28,7 @@ This is a research project. It runs reliably on the hardware listed under [Measu
 ```mermaid
 flowchart LR
     PC["<b>Windows PC</b><br/>HDMI Data app<br/>HDMI port on the graphics card"]
-    CARD["<b>Capture card</b><br/>MS2130 chip"]
+    CARD["<b>Capture card</b><br/>MS2130 or MS2130S chip"]
     PHONE["<b>Android phone</b><br/>HDMI Data app"]
     PC -- "HDMI<br/>640×480, 60 Hz" --> CARD
     CARD -- "USB through an OTG adapter<br/>raw YUYV, 36.9 MB/s" --> PHONE
@@ -38,7 +38,7 @@ flowchart LR
 | Device | Requirements |
 |---|---|
 | PC | 64-bit Windows 10/11 with a free HDMI port on the graphics card, or on the mainboard for integrated graphics |
-| Capture card | **MacroSilicon MS2130** chip (USB `345F:2130`). MS2109 cards only deliver compressed video and will not work |
+| Capture card | **MacroSilicon MS2130** chip (USB `345F:2130`), or 🧪 **MS2130S** (USB `345F:2132`, often sold as "4K 60Hz"), see [Compatibility](#compatibility). MS2109 cards only deliver compressed video and will not work |
 | Phone | Android 10 or later, 64-bit ARM, USB OTG. No root needed |
 
 ## Installation and use
@@ -62,6 +62,9 @@ the app closes, turn off **Keep the card ready** in the settings.
 > warns you when it detects this.
 
 ## Compatibility
+
+**Capture cards:** the MS2130 is tested. The MS2130S is beta: it was added from public documentation and has not been tried on a real
+card. It needs a version newer than 1.2.0-beta.1. Older versions send it commands that may damage its flash memory.
 
 The app runs on any 64-bit Intel or AMD processor. What matters is the graphics that drive the HDMI port in use.
 
@@ -255,7 +258,8 @@ secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_AL
 
 ## Credits
 
-- [hsdaoh](https://github.com/steve-m/hsdaoh) by Steve Markgraf discovered the registers for the MS2130's transparent mode. This project has its own implementation based on that information.
+- [hsdaoh](https://github.com/steve-m/hsdaoh) by Steve Markgraf discovered the registers for the transparent mode of the MS2130 and MS2130S. This project has its own implementation based on that information.
+- [libre213x](https://github.com/libre213x/libre213x) and [open-ms213x](https://github.com/columna1/open-ms213x) document how the MS2130S differs from the MS2130.
 - [raptorq](https://github.com/cberner/raptorq), [gpui-kit](https://github.com/longbridge/gpui-kit), Jetpack Compose.
 
 ## License

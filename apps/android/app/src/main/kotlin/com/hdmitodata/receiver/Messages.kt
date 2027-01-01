@@ -4,7 +4,8 @@ import android.content.Context
 
 /** The Rust core reports errors in English; these are the ones shown to the user. */
 private val core = mapOf(
-    "This card has no 640x480 YUYV mode. Only cards with the MS2130 chip are supported." to R.string.core_no_yuyv,
+    "This card has no 640x480 YUYV mode. Only cards with the MS2130 or MS2130S chip are supported." to R.string.core_no_yuyv,
+    "This card is not supported. A card with the MS2130 or MS2130S chip is required." to R.string.card_unsupported,
     "The card did not report a transfer size" to R.string.core_no_payload,
     "The card sent no picture for 5 seconds" to R.string.core_no_picture,
     "The card was unplugged" to R.string.core_unplugged,

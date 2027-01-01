@@ -5,7 +5,7 @@
     <string name="folder_unusable">This folder cannot be used. Please choose another one.</string>
     <string name="no_app">No app can open this kind of file. It is saved in %1$s.</string>
     <string name="card_open_failed">Could not open the card</string>
-    <string name="card_unsupported">This card is not supported. A card with the MS2130 chip is required.</string>
+    <string name="card_unsupported">This card is not supported. A card with the MS2130 or MS2130S chip is required.</string>
     <string name="card_in_use">Another app is using the card</string>
     <string name="save_failed">Could not save %1$s: %2$s</string>
     <string name="interrupted">The previous transfer (%1$s) was interrupted.</string>
@@ -81,7 +81,7 @@
     <string name="lowest">Lowest</string>
     <string name="custom">Custom</string>
     <string name="brightness_level">Screen brightness level</string>
-    <string name="core_no_yuyv">This card has no 640x480 YUYV mode. Only cards with the MS2130 chip are supported.</string>
+    <string name="core_no_yuyv">This card has no 640x480 YUYV mode. Only cards with the MS2130 or MS2130S chip are supported.</string>
     <string name="core_no_payload">The card did not report a transfer size</string>
     <string name="core_no_picture">The card sent no picture for 5 seconds</string>
     <string name="core_unplugged">The card was unplugged</string>

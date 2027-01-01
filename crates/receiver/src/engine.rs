@@ -1,5 +1,5 @@
 //! Runs the USB reader and decoder threads and feeds the results to Session.
-use crate::{claude::Claude, uvc};
+use crate::{claude::Claude, uvc::{self, Card, Chip}};
 use hdmi_data_core::{frame::{self, FRAME, H, Reject, W}, session::Session};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
@@ -15,6 +15,8 @@ const IDLE_SKIP: u64 = 6;
 const IDLE_AFTER: u64 = 30;
 /// After this many frames without a valid one, transparent mode is switched on again.
 const RETUNE: Duration = Duration::from_millis(400);
+/// The first of this many attempts also sets the registers that are normally set once.
+const FULL_RETUNE: u32 = 10;
 
 #[derive(Default)]
 pub struct Stats {
@@ -46,10 +48,12 @@ pub struct Engine {
 impl Engine {
     /// `dir`: the app's private folder for the pairing key and original EDID. `fd` must stay open while the Engine lives, with the card's video and HID interfaces claimed.
     pub fn start(fd: i32, desc: &[u8], workers: usize, dir: std::path::PathBuf) -> Result<Engine, String> {
-        let mode = uvc::find_mode(desc, W as u16, H as u16).ok_or("This card has no 640x480 YUYV mode. Only cards with the MS2130 chip are supported.")?;
+        let mode = uvc::find_mode(desc, W as u16, H as u16).ok_or("This card has no 640x480 YUYV mode. Only cards with the MS2130 or MS2130S chip are supported.")?;
+        let chip = Chip::find(desc).ok_or("This card is not supported. A card with the MS2130 or MS2130S chip is required.")?;
+        let card = Arc::new(Card::new(fd, chip));
         let shared = Arc::new(Shared {
             stop: AtomicBool::new(false), queue: Default::default(), wake: Condvar::new(), stats: Stats::default(),
-            session: Mutex::new(Session::new()), usb_error: Mutex::new(None), claude: Arc::new(Claude::new(fd, dir)),
+            session: Mutex::new(Session::new()), usb_error: Mutex::new(None), claude: Arc::new(Claude::new(card.clone(), dir)),
         });
         let mut threads = vec![];
         let s = shared.clone();
@@ -60,7 +64,7 @@ impl Engine {
             }
         }));
         let s = shared.clone();
-        threads.push(std::thread::spawn(move || s.keep_transparent(fd)));
+        threads.push(std::thread::spawn(move || s.keep_transparent(&card)));
         let s = shared.clone();
         threads.push(std::thread::spawn(move || s.claude.talk(|| s.stop.load(Relaxed) || s.usb_error.lock().unwrap().is_some())));
         for _ in 0..workers {
@@ -98,13 +102,14 @@ impl Shared {
     }
 
     /// The card falls back to normal mode whenever the HDMI signal changes, so switch it again when no data shows up.
-    fn keep_transparent(&self, fd: i32) {
-        let mut last = 0;
+    fn keep_transparent(&self, card: &Card) {
+        let (mut last, mut tries) = (0, 0u32);
         while !self.stop.load(Relaxed) && self.usb_error.lock().unwrap().is_none() {
             std::thread::sleep(RETUNE);
             let valid = self.stats.valid.load(Relaxed) + self.stats.link.load(Relaxed);
             if valid == last && self.stats.captured.load(Relaxed) > 0 {
-                let _ = uvc::set_transparent(fd); // if the card is unplugged, the reader thread reports it
+                let _ = card.set_transparent(tries % FULL_RETUNE == 0); // if the card is unplugged, the reader thread reports it
+                tries += 1;
             }
             last = valid;
         }

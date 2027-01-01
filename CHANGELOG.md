@@ -7,10 +7,12 @@ This project follows [Semantic Versioning](https://semver.org).
 ### Added
 
 - The Claude tab shows how much of the 5-hour and 7-day usage limits is used and when they reset. Update the phone app too.
+- Cards with the MS2130S chip, built from public documentation and not yet tried on a real card.
 
 ### Fixed
 
 - The PC app recognises MS2130 cards whose display is named "HDMI TO USB" instead of MACROSILICON.
+- The phone app checks the card's chip before sending it any command. **Do not connect an MS2130S card to version 1.2.0-beta.1 or older:** they send commands that this chip can take as a write to its flash memory, which may damage the card.
 
 ## 1.2.0-beta.1 (2026-12-30)
 
